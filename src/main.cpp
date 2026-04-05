@@ -7,6 +7,7 @@
 #include <userver/server/handlers/tests_control.hpp>
 #include <userver/testsuite/testsuite_support.hpp>
 #include <userver/utils/daemon_run.hpp>
+#include <userver/storages/postgres/component.hpp>
 
 #include "handlers/auth_login.hpp"
 #include "handlers/books_create.hpp"
@@ -28,6 +29,7 @@ int main(int argc, char* argv[]) {
             .Append<userver::clients::dns::Component>()
             .Append<userver::server::handlers::TestsControl>()
             .Append<userver::congestion_control::Component>()
+            .Append<userver::components::Postgres>("postgres-db")
             .Append<library::LibraryStorageComponent>()
             .Append<library::AuthMiddlewareFactory>()
             .Append<library::UsersCreateHandler>()

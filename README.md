@@ -1,30 +1,36 @@
-# Домашнее задание 02: Разработка REST API сервиса
+# Домашнее задание 03: Проектирование и оптимизация реляционной базы данных
 
-**Выполнил:** Губенков Илья, 105 гр.
+Выполнил: Губенков Илья, 105 гр.
 
 ## Содержание
 
 - [Задание](#задание)
 - [Результат](#результат)
 - [Вариант 15 — Библиотечный сервис](#вариант-15--библиотечный-сервис)
-- [Архитектура](#архитектура)
-  - [POST /users](#post-users)
-  - [GET /users](#get-users)
-  - [POST /auth/login](#post-authlogin)
-  - [POST /books](#post-books)
-  - [GET /books](#get-books)
-  - [POST /loans](#post-loans)
-  - [GET /loans](#get-loans)
-  - [PATCH /loans/{loan_id}/return](#patch-loansloan_idreturn)
-- [Аутентификация](#аутентификация)
-- [Middleware](#middleware)
-- [Тестирование](#тестирование)
-- [HTTP статус-коды](#http-статус-коды)
-- [OpenAPI](#openapi)
-- [Хранилище](#хранилище)
+- [Структура проекта](#структура-проекта)
+- [Схема базы данных](#схема-базы-данных)
+  - [Таблица users](#таблица-users)
+  - [Таблица books](#таблица-books)
+  - [Таблица loans](#таблица-loans)
+- [Индексы](#индексы)
+- [SQL-запросы](#sql-запросы)
+  - [Создание пользователя](#создание-пользователя)
+  - [Поиск пользователя по логину](#поиск-пользователя-по-логину)
+  - [Поиск пользователя по маске имени и фамилии](#поиск-пользователя-по-маске-имени-и-фамилии)
+  - [Добавление книги](#добавление-книги)
+  - [Поиск книги по названию](#поиск-книги-по-названию)
+  - [Поиск книги по автору](#поиск-книги-по-автору)
+  - [Создание выдачи книги](#создание-выдачи-книги)
+  - [Получение списка активных выдач пользователя](#получение-списка-активных-выдач-пользователя)
+  - [Возврат книги](#возврат-книги)
+- [Оптимизация запросов](#оптимизация-запросов)
+- [Интеграция API с PostgreSQL](#интеграция-api-с-postgresql)
+- [Проверка работы](#проверка-работы)
 - [Запуск](#запуск)
-  - [Локальный запуск в userver-контейнере](#локальный-запуск-в-userver-контейнере)
   - [Запуск через Docker Compose](#запуск-через-docker-compose)
+  - [Проверка PostgreSQL](#проверка-postgresql)
+  - [Проверка API](#проверка-api)
+- [Файлы лабораторной работы](#файлы-лабораторной-работы)
 - [Ограничения текущей реализации](#ограничения-текущей-реализации)
 - [Вывод](#вывод)
 
@@ -32,46 +38,36 @@
 
 ## Задание
 
-Цель работы — получить практические навыки разработки REST API сервиса с использованием принципов REST, обработки HTTP-запросов, реализации аутентификации, middleware и документирования API.
+Цель работы — получить практические навыки проектирования реляционной базы данных в PostgreSQL, создания схемы БД, индексов, SQL-запросов и оптимизации выполнения запросов.
 
 В рамках лабораторной работы требовалось:
 
-1. Спроектировать REST API для выбранной предметной области.
-2. Реализовать REST API сервис на выбранном языке и фреймворке.
-3. Реализовать минимум 5 API endpoint-ов.
-4. Реализовать простую аутентификацию.
-5. Защитить минимум 2 endpoint с помощью аутентификации.
-6. Добавить middleware для проверки аутентификации.
-7. Создать OpenAPI/Swagger спецификацию.
-8. Подготовить простые тесты успешных и ошибочных сценариев.
-9. Подготовить Docker-совместимый запуск сервиса.
+1. Спроектировать схему реляционной базы данных для выбранного варианта.
+2. Создать PostgreSQL базу данных и описать структуру таблиц в SQL.
+3. Добавить тестовые данные.
+4. Создать индексы для часто используемых запросов.
+5. Подготовить SQL-запросы для всех операций варианта.
+6. Проанализировать планы выполнения запросов с помощью `EXPLAIN`.
+7. Описать оптимизацию запросов.
+8. Подключить API из предыдущей лабораторной работы к PostgreSQL.
+9. Подготовить Docker-совместимый запуск API и PostgreSQL.
 
 ---
 
 ## Результат
 
-Реализован REST API сервис библиотеки на **C++20** с использованием **Yandex userver**.
+В результате выполнения лабораторной работы:
 
-Сервис поддерживает:
-
-- создание пользователя;
-- поиск пользователя по логину;
-- поиск пользователя по маске имени и фамилии;
-- логин пользователя и получение токена;
-- добавление книги;
-- поиск книги по названию;
-- поиск книги по автору;
-- оформление выдачи книги пользователю;
-- получение списка активных выдач пользователя;
-- возврат книги.
-
-Также реализованы:
-
-- Bearer token аутентификация;
-- middleware для проверки токена;
-- OpenAPI спецификация;
-- smoke-тесты и error-тесты;
-- запуск через Docker и Docker Compose.
+- спроектирована реляционная база данных PostgreSQL для библиотечного сервиса;
+- созданы таблицы `users`, `books`, `loans`;
+- добавлены ограничения `PRIMARY KEY`, `FOREIGN KEY`, `UNIQUE`, `CHECK`, `NOT NULL`;
+- подготовлены тестовые данные минимум по 10 записей в каждой таблице;
+- реализованы индексы для типовых операций поиска и выборки;
+- подготовлен файл `queries.sql` с SQL-запросами для всех операций варианта;
+- выполнен анализ планов выполнения запросов;
+- подготовлен файл `optimization.md` с описанием оптимизаций;
+- API из лабораторной работы 02 переведён с `in-memory storage` на PostgreSQL;
+- сервис успешно запускается через Docker Compose вместе с PostgreSQL.
 
 ---
 
@@ -79,481 +75,497 @@
 
 Приложение содержит следующие основные сущности:
 
-- **Пользователь**
-- **Книга**
-- **Выдача книги**
+- Пользователь
+- Книга
+- Выдача книги
 
 Реализованы следующие операции:
 
 - создание нового пользователя;
 - поиск пользователя по логину;
 - поиск пользователя по маске имени и фамилии;
-- добавление новой книги;
+- добавление книги в библиотеку;
 - поиск книги по названию;
 - поиск книги по автору;
-- выдача книги пользователю;
-- просмотр списка активных выдач пользователя;
+- создание выдачи книги пользователю;
+- получение списка активных выдач пользователя;
 - возврат книги.
 
 ---
 
-## Архитектура
+## Структура проекта
 
-Сервис реализован как один backend на **Yandex userver**.
-
-Основные части проекта:
+Основные файлы и директории проекта:
 
 - `src/models` — модели предметной области:
   - `User`
   - `Book`
   - `Loan`
-- `src/storage` — in-memory хранилище и компонент userver:
-  - `LibraryStorage`
-  - `LibraryStorageComponent`
-- `src/handlers` — HTTP handler-ы
+- `src/storage` — storage-слой и userver-компонент работы с PostgreSQL
+- `src/handlers` — HTTP handler-ы REST API
 - `src/middlewares` — middleware для проверки Bearer token
 - `configs` — конфигурация userver
-- `tests` — bash-скрипты для smoke/error тестирования
-- `openapi.yaml` — спецификация API
-- `Dockerfile`, `docker-compose.yaml` — контейнеризация
-
-В текущей реализации используется **in-memory storage**, то есть данные существуют только во время работы процесса.
-
----
-
-### POST /users
-
-Создание нового пользователя.
-
-**Request**
-
-```json
-curl -i -X POST http://127.0.0.1:8080/users \
-  -H "Content-Type: application/json" \
-  -d '{
-    "login": "ilya",
-    "first_name": "Ilya",
-    "last_name": "Gubenkov",
-    "password": "123456"
-  }'
-```
-
-**Response**
-
-```json
-{
-  "id": 1,
-  "login": "reader1",
-  "first_name": "Ilya",
-  "last_name": "Ivanov"
-}
-```
+- `tests` — тесты и вспомогательные сценарии проверки
+- `schema.sql` — SQL-скрипт создания схемы БД
+- `data.sql` — SQL-скрипт заполнения тестовыми данными
+- `queries.sql` — SQL-запросы для операций варианта
+- `optimization.md` — описание оптимизации и планы выполнения запросов
+- `openapi.yaml` — OpenAPI спецификация REST API
+- `Dockerfile`, `docker-compose.yaml` — контейнеризация API и PostgreSQL
 
 ---
 
-### GET /users
+## Схема базы данных
 
-Поиск пользователя.
+База данных состоит из трёх основных таблиц: `users`, `books`, `loans`.
 
-**Поиск по логину**
+### Таблица users
 
-```http
-GET /users?login=reader1
-```
+Хранит данные пользователей библиотеки.
 
-**Response**
+Поля:
 
-```json
-{
-  "id": 1,
-  "login": "reader1",
-  "first_name": "Ilya",
-  "last_name": "Ivanov"
-}
-```
+- `id` — идентификатор пользователя;
+- `login` — уникальный логин;
+- `password` — пароль;
+- `first_name` — имя;
+- `last_name` — фамилия.
 
-**Поиск по маске имени/фамилии**
+Особенности:
 
-```http
-GET /users?name_mask=Ily
-```
+- `login` уникален;
+- текстовые поля не могут быть пустыми.
 
-**Response**
+### Таблица books
 
-```json
-[
-  {
-    "id": 1,
-    "login": "reader1",
-    "first_name": "Ilya",
-    "last_name": "Ivanov"
-  }
-]
-```
+Хранит данные о книгах.
 
----
+Поля:
 
-### POST /auth/login
+- `id` — идентификатор книги;
+- `title` — название книги;
+- `author` — автор книги;
+- `total_copies` — общее количество экземпляров;
+- `available_copies` — количество доступных экземпляров.
 
-Логин пользователя и получение токена.
+Особенности:
 
-**Request**
+- пара `title + author` уникальна;
+- `total_copies > 0`;
+- `available_copies >= 0`;
+- `available_copies <= total_copies`.
 
-```json
-{
-  "login": "reader1",
-  "password": "12345"
-}
-```
+### Таблица loans
 
-**Response**
+Хранит информацию о выдачах книг пользователям.
 
-```json
-{
-  "token": "token-1-1"
-}
-```
+Поля:
+
+- `id` — идентификатор выдачи;
+- `user_id` — внешний ключ на пользователя;
+- `book_id` — внешний ключ на книгу;
+- `returned` — флаг возврата книги.
+
+Особенности:
+
+- `user_id` связан с `users(id)`;
+- `book_id` связан с `books(id)`;
+- активная выдача определяется как запись с `returned = FALSE`.
 
 ---
 
-### POST /books
+## Индексы
 
-Добавление новой книги.
+В схеме БД используются следующие индексы.
 
-Требует авторизацию.
+### Индекс по логину пользователя
 
-**Headers**
+Уникальность логина создаёт индекс автоматически:
 
-```http
-Authorization: Bearer token-1-1
+```sql
+UNIQUE (login)
 ```
 
-**Request**
+Используется для:
 
-```json
-{
-  "title": "Master and Margarita",
-  "author": "Mikhail Bulgakov",
-  "total_copies": 3
-}
+- поиска пользователя по логину;
+- регистрации пользователя;
+- авторизации пользователя.
+
+### Индексы по внешним ключам
+
+```sql
+CREATE INDEX idx_loans_user_id ON loans(user_id);
+CREATE INDEX idx_loans_book_id ON loans(book_id);
 ```
 
-**Response**
+Используются для:
 
-```json
-{
-  "id": 1,
-  "title": "Master and Margarita",
-  "author": "Mikhail Bulgakov",
-  "total_copies": 3,
-  "available_copies": 3
-}
+- выборки выдач конкретного пользователя;
+- выборки и анализа выдач конкретной книги;
+- ускорения `JOIN`-операций.
+
+### Частичный уникальный индекс для активных выдач
+
+```sql
+CREATE UNIQUE INDEX idx_loans_user_book_active_unique
+    ON loans(user_id, book_id)
+    WHERE returned = FALSE;
 ```
+
+Используется для:
+
+- запрета двух активных выдач одной и той же книги одному и тому же пользователю;
+- ускорения получения списка активных выдач пользователя.
+
+### Trigram-индексы для поиска по маске
+
+```sql
+CREATE INDEX idx_users_first_name_trgm
+    ON users USING GIN (lower(first_name) gin_trgm_ops);
+
+CREATE INDEX idx_users_last_name_trgm
+    ON users USING GIN (lower(last_name) gin_trgm_ops);
+
+CREATE INDEX idx_books_title_trgm
+    ON books USING GIN (lower(title) gin_trgm_ops);
+
+CREATE INDEX idx_books_author_trgm
+    ON books USING GIN (lower(author) gin_trgm_ops);
+```
+
+Используются для:
+
+- поиска пользователей по части имени или фамилии;
+- поиска книг по части названия;
+- поиска книг по части имени автора.
 
 ---
 
-### GET /books
+## SQL-запросы
 
-Поиск книги.
+Ниже приведены основные операции, реализованные в `queries.sql`.
 
-**По названию**
+### Создание пользователя
 
-```http
-GET /books?title=Master
+```sql
+INSERT INTO users (login, password, first_name, last_name)
+VALUES ($1, $2, $3, $4)
+RETURNING id, login, first_name, last_name;
 ```
 
-**По автору**
+### Поиск пользователя по логину
 
-```http
-GET /books?author=Bulgakov
+```sql
+SELECT id, login, first_name, last_name
+FROM users
+WHERE login = $1;
 ```
 
-**Response**
+### Поиск пользователя по маске имени и фамилии
 
-```json
-[
-  {
-    "id": 1,
-    "title": "Master and Margarita",
-    "author": "Mikhail Bulgakov",
-    "total_copies": 3,
-    "available_copies": 3
-  }
-]
+```sql
+SELECT id, login, first_name, last_name
+FROM users
+WHERE lower(first_name) LIKE '%' || lower($1) || '%'
+   OR lower(last_name) LIKE '%' || lower($1) || '%'
+ORDER BY id;
 ```
 
----
+### Добавление книги
 
-### POST /loans
-
-Оформление выдачи книги пользователю.
-
-Требует авторизацию.
-
-**Headers**
-
-```http
-Authorization: Bearer token-1-1
+```sql
+INSERT INTO books (title, author, total_copies, available_copies)
+VALUES ($1, $2, $3, $3)
+RETURNING id, title, author, total_copies, available_copies;
 ```
 
-**Request**
+### Поиск книги по названию
 
-```json
-{
-  "user_id": 1,
-  "book_id": 1
-}
+```sql
+SELECT id, title, author, total_copies, available_copies
+FROM books
+WHERE lower(title) LIKE '%' || lower($1) || '%'
+ORDER BY id;
 ```
 
-**Response**
+### Поиск книги по автору
 
-```json
-{
-  "id": 1,
-  "user_id": 1,
-  "book_id": 1,
-  "returned": false
-}
+```sql
+SELECT id, title, author, total_copies, available_copies
+FROM books
+WHERE lower(author) LIKE '%' || lower($1) || '%'
+ORDER BY id;
 ```
 
----
+### Создание выдачи книги
 
-### GET /loans
-
-Получение списка активных выдач пользователя.
-
-```http
-GET /loans?user_id=1
+```sql
+WITH updated_book AS (
+    UPDATE books
+    SET available_copies = available_copies - 1
+    WHERE id = $2
+      AND available_copies > 0
+    RETURNING id
+),
+inserted_loan AS (
+    INSERT INTO loans (user_id, book_id, returned)
+    SELECT $1, $2, FALSE
+    FROM updated_book
+    RETURNING id, user_id, book_id, returned
+)
+SELECT *
+FROM inserted_loan;
 ```
 
-**Response**
+### Получение списка активных выдач пользователя
 
-```json
-[
-  {
-    "id": 1,
-    "user_id": 1,
-    "book_id": 1,
-    "returned": false
-  }
-]
+```sql
+SELECT
+    l.id AS loan_id,
+    l.user_id,
+    b.id AS book_id,
+    b.title,
+    b.author,
+    l.returned
+FROM loans l
+JOIN books b ON b.id = l.book_id
+WHERE l.user_id = $1
+  AND l.returned = FALSE
+ORDER BY l.id;
 ```
 
----
+### Возврат книги
 
-### PATCH /loans/{loan_id}/return
-
-Возврат книги.
-
-Требует авторизацию.
-
-**Headers**
-
-```http
-Authorization: Bearer token-1-1
-```
-
-**Пример**
-
-```http
-PATCH /loans/1/return
-```
-
-**Response**
-
-```json
-{
-  "id": 1,
-  "user_id": 1,
-  "book_id": 1,
-  "returned": true
-}
+```sql
+WITH updated_loan AS (
+    UPDATE loans
+    SET returned = TRUE
+    WHERE id = $1
+      AND returned = FALSE
+    RETURNING id, user_id, book_id, returned
+),
+updated_book AS (
+    UPDATE books b
+    SET available_copies = available_copies + 1
+    FROM updated_loan ul
+    WHERE b.id = ul.book_id
+      AND b.available_copies < b.total_copies
+    RETURNING b.id
+)
+SELECT id, user_id, book_id, returned
+FROM updated_loan;
 ```
 
 ---
 
-## Аутентификация
+## Оптимизация запросов
 
-В проекте реализована простая token-based аутентификация.
+Для анализа производительности использовался `EXPLAIN ANALYZE`.
 
-Пользователь получает токен через endpoint:
+Были проверены три основных запроса:
 
-```http
-POST /auth/login
-```
+1. Поиск пользователя по маске имени или фамилии.
+2. Поиск книги по названию.
+3. Получение списка активных выдач пользователя.
 
-Далее токен передаётся в заголовке:
+Результаты анализа показали:
 
-```http
-Authorization: Bearer <token>
-```
+- для небольших таблиц из 10 строк PostgreSQL часто выбирает `Seq Scan`, потому что полный проход по таблице дешевле индексного доступа;
+- trigram-индексы добавлены обоснованно и будут полезны при росте объёма данных;
+- для запроса получения списка активных выдач пользователя PostgreSQL уже использует индекс `idx_loans_user_book_active_unique`, что подтверждается планом выполнения с `Bitmap Index Scan`.
 
-Защищены следующие endpoint-ы:
-
-- `POST /books`
-- `POST /loans`
-- `PATCH /loans/{loan_id}/return`
+Подробный разбор приведён в файле `optimization.md`.
 
 ---
 
-## Middleware
+## Интеграция API с PostgreSQL
 
-Для проверки токена реализован отдельный middleware.
+В лабораторной работе 02 сервис использовал `in-memory storage`. В рамках лабораторной работы 03 хранилище было заменено на PostgreSQL.
 
-Middleware:
+Что было изменено:
 
-- перехватывает запросы к защищённым endpoint-ам;
-- проверяет наличие заголовка `Authorization`;
-- проверяет формат `Bearer <token>`;
-- валидирует токен через `LibraryStorage`;
-- в случае ошибки возвращает `401 Unauthorized`.
+- в `CMakeLists.txt` добавлен компонент `postgresql`;
+- в `main.cpp` зарегистрирован компонент `Postgres`;
+- в `configs/static_config.yaml` добавлен `postgres-db` и отдельный `db-task-processor`;
+- в `config_vars.yaml` и `config_vars.testing.yaml` добавлена строка подключения к PostgreSQL;
+- `LibraryStorage` переписан с in-memory контейнеров на SQL-запросы к PostgreSQL;
+- операции выдачи и возврата книги выполняются через транзакции;
+- временные Bearer token по-прежнему хранятся в памяти процесса.
 
-Таким образом, проверка аутентификации вынесена из общей логики маршрутов в отдельный слой.
-
----
-
-## Тестирование
-
-Для тестирования реализованы два bash-скрипта:
-
-- `tests/smoke_tests.sh` — успешные сценарии;
-- `tests/error_tests.sh` — ошибочные сценарии.
-
-### Smoke tests
-
-Проверяются:
-
-- создание пользователя;
-- логин;
-- создание книги;
-- поиск книги;
-- оформление выдачи;
-- получение выдач;
-- возврат книги.
-
-**Запуск**
-
-```bash
-tests$ bash smoke_tests.sh
-```
-
-### Error tests
-
-Проверяются:
-
-- запрос без обязательных query-параметров;
-- логин с неверным паролем;
-- доступ к защищённым endpoint-ам без токена;
-- ошибки авторизации.
-
-**Запуск**
-
-```bash
-tests$ bash error_tests.sh
-```
+Таким образом, REST API из предыдущей лабораторной работы теперь работает поверх PostgreSQL.
 
 ---
 
-## HTTP статус-коды
+## Проверка работы
 
-В сервисе используются следующие основные HTTP статус-коды:
+В ходе проверки были успешно выполнены следующие сценарии:
 
-- `200 OK` — успешный GET, логин, возврат;
-- `201 Created` — успешное создание ресурса;
-- `400 Bad Request` — невалидные данные или параметры запроса;
-- `401 Unauthorized` — отсутствует или неверен токен, неверные учётные данные;
-- `404 Not Found` — пользователь, книга или выдача не найдены;
-- `409 Conflict` — конфликт состояния.
+- создание нового пользователя через `POST /users`;
+- поиск пользователя по логину через `GET /users`;
+- логин пользователя через `POST /auth/login`;
+- создание новой книги через `POST /books`;
+- поиск книги через `GET /books`;
+- создание выдачи книги через `POST /loans`;
+- получение активных выдач пользователя через `GET /loans`;
+- возврат книги через `PATCH /loans/{loan_id}/return`.
 
-К `409 Conflict` относятся, например, случаи, когда пользователь уже существует, книга уже существует, пользователь уже взял эту книгу, книга уже возвращена или книга недоступна.
+Также отдельно была проверена сама база данных:
 
----
-
-## OpenAPI
-
-Для проекта подготовлена спецификация:
-
-```text
-openapi.yaml
-```
-
-В ней описаны:
-
-- все endpoint-ы;
-- параметры запросов;
-- request/response схемы;
-- ошибки;
-- Bearer token security scheme.
-
----
-
-## Хранилище
-
-Хранилище реализовано как in-memory storage.
-
-Используются контейнеры в памяти процесса:
-
-- пользователи;
-- книги;
-- выдачи;
-- токены.
-
-Плюсы такого решения — простота реализации, быстрый запуск и отсутствие внешней базы данных. Минус заключается в том, что данные не сохраняются между перезапусками сервиса или контейнера.
+- таблицы `users`, `books`, `loans` успешно создаются;
+- тестовые данные загружаются автоматически при первом запуске PostgreSQL;
+- SQL-запросы из `queries.sql` корректно отрабатывают в `psql`;
+- количество доступных экземпляров книги корректно уменьшается при выдаче и увеличивается при возврате.
 
 ---
 
 ## Запуск
 
-### Локальный запуск в userver-контейнере
+### Запуск через Docker Compose
 
-Из каталога корня
-
-```bash
-docker run --rm -it \
-  --user "$(id -u):$(id -g)" \
-  --security-opt seccomp=unconfined \
-  -p 8080:8080 \
-  -v "$PWD":/work \
-  -w /work \
-  --entrypoint bash \
-  ghcr.io/userver-framework/ubuntu-22.04-userver:latest
-```
-
-Внутри контейнера:
+Сборка и запуск:
 
 ```bash
-cd library_service
-export HOME=/tmp
-export CCACHE_DIR=/tmp/.ccache
-mkdir -p "$CCACHE_DIR"
-make build-debug
-./build-debug/library_service -c configs/static_config.yaml
+docker compose up -d --build
 ```
 
-### Запуск через Docker Compose (если будет запускаться долго, подождите)
-
-Из каталога корня
+Проверка контейнеров:
 
 ```bash
-docker compose up --build
+docker compose ps
 ```
 
-**Проверка**
+Остановка:
 
 ```bash
-curl -i "http://127.0.0.1:8080/ping"
+docker compose down
 ```
+
+Полная остановка с удалением томов:
+
+```bash
+docker compose down -v --remove-orphans
+```
+
+### Проверка PostgreSQL
+
+Проверка списка таблиц:
+
+```bash
+docker exec -it library-postgres psql -U library_user -d library_db -c "\dt"
+```
+
+Проверка количества записей:
+
+```bash
+docker exec -it library-postgres psql -U library_user -d library_db -c "SELECT COUNT(*) FROM users;"
+docker exec -it library-postgres psql -U library_user -d library_db -c "SELECT COUNT(*) FROM books;"
+docker exec -it library-postgres psql -U library_user -d library_db -c "SELECT COUNT(*) FROM loans;"
+```
+
+### Проверка API
+
+Проверка health endpoint:
+
+```bash
+curl -i http://localhost:8080/ping
+```
+
+Создание пользователя:
+
+```bash
+curl -i -X POST http://localhost:8080/users \
+  -H "Content-Type: application/json" \
+  -d '{
+    "login": "test.user",
+    "password": "pass123",
+    "first_name": "Test",
+    "last_name": "User"
+  }'
+```
+
+Логин и получение токена:
+
+```bash
+curl -i -X POST http://localhost:8080/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{
+    "login": "test.user",
+    "password": "pass123"
+  }'
+```
+
+Добавление книги:
+
+```bash
+curl -i -X POST http://localhost:8080/books \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer token-11-1" \
+  -d '{
+    "title": "PostgreSQL Internals",
+    "author": "Alex Petrov",
+    "total_copies": 3
+  }'
+```
+
+Создание выдачи:
+
+```bash
+curl -i -X POST http://localhost:8080/loans \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer token-11-1" \
+  -d '{
+    "user_id": 11,
+    "book_id": 11
+  }'
+```
+
+Получение активных выдач пользователя:
+
+```bash
+curl -i "http://localhost:8080/loans?user_id=11"
+```
+
+Возврат книги:
+
+```bash
+curl -i -X PATCH http://localhost:8080/loans/11/return \
+  -H "Authorization: Bearer token-11-1"
+```
+
+---
+
+## Файлы лабораторной работы
+
+В репозитории представлены следующие файлы лабораторной работы 03:
+
+- `schema.sql`
+- `data.sql`
+- `queries.sql`
+- `optimization.md`
+- `README.md`
+- `Dockerfile`
+- `docker-compose.yaml`
 
 ---
 
 ## Ограничения текущей реализации
 
-В текущей реализации используется in-memory storage вместо PostgreSQL/SQLite, поэтому данные не переживают перезапуск процесса. Токены не имеют срока жизни, роли пользователей не разделяются, а полноценная бизнес-логика библиотечной системы с историей выдач и штрафами не реализована.
+Текущая реализация имеет следующие ограничения:
+
+- Bearer token хранится в памяти процесса и не сохраняется в PostgreSQL;
+- пароли хранятся в базе в открытом виде, без хеширования;
+- не реализовано разделение ролей пользователей;
+- не реализовано удаление пользователей и книг;
+- не реализовано партиционирование таблиц, так как для текущей предметной области и учебного объёма данных оно не требуется;
+- тестовый набор данных небольшой, поэтому не все индексы используются планировщиком на практике.
 
 ---
 
 ## Вывод
 
-В ходе лабораторной работы был разработан REST API сервис библиотеки на C++ с использованием Yandex userver.
+В рамках лабораторной работы была спроектирована и реализована реляционная база данных PostgreSQL для библиотечного сервиса, созданного в предыдущей лабораторной работе.
 
-В проекте реализованы базовые CRUD-подобные операции над сущностями, поиск ресурсов через query-параметры, простая token-based аутентификация, middleware для проверки авторизации, OpenAPI документация, тестовые сценарии и Docker-совместимый запуск. В результате получена рабочая реализация REST API сервиса для выбранной предметной области, соответствующая требованиям задания.
+Подготовлена полная SQL-часть проекта: схема БД, тестовые данные, запросы для всех операций предметной области и описание оптимизаций. Также REST API сервис на Yandex userver был успешно подключён к PostgreSQL и проверен в Docker Compose окружении.
+
+В результате получена рабочая версия библиотечного сервиса, в которой данные пользователей, книг и выдач хранятся в PostgreSQL, а основные сценарии API успешно выполняются поверх реляционной базы данных.

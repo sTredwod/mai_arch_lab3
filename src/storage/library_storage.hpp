@@ -6,6 +6,8 @@
 #include <unordered_map>
 #include <vector>
 
+#include <userver/storages/postgres/cluster.hpp>
+
 #include "../models/book.hpp"
 #include "../models/loan.hpp"
 #include "../models/user.hpp"
@@ -14,6 +16,8 @@ namespace library {
 
 class LibraryStorage {
  public:
+  explicit LibraryStorage(userver::storages::postgres::ClusterPtr pg_cluster);
+
   std::optional<User> CreateUser(const std::string& login,
                                  const std::string& password,
                                  const std::string& first_name,
@@ -42,20 +46,10 @@ class LibraryStorage {
   std::optional<Loan> ReturnLoan(int loan_id);
 
  private:
-  static std::string ToLower(std::string value);
-  static bool ContainsCaseInsensitive(const std::string& haystack,
-                                      const std::string& needle);
+  userver::storages::postgres::ClusterPtr pg_cluster_;
 
-  mutable std::mutex mutex_;
-
-  int next_user_id_{1};
-  int next_book_id_{1};
-  int next_loan_id_{1};
+  mutable std::mutex token_mutex_;
   int next_token_id_{1};
-
-  std::unordered_map<int, User> users_;
-  std::unordered_map<int, Book> books_;
-  std::unordered_map<int, Loan> loans_;
   std::unordered_map<std::string, int> tokens_;
 };
 
